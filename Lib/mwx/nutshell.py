@@ -26,8 +26,8 @@ from wx.py.shell import Shell
 from wx.py.editwindow import EditWindow
 
 from .utilus import funcall as _F
-from .utilus import typename, fix_fnchars, is_url
-from .utilus import split_words, split_parts, split_tokens, find_modules
+from .utilus import typename, fix_fnchars, is_url, find_modules
+from .utilus import split_words, split_parts, split_tokens
 from .framework import CtrlInterface, AuiNotebook, Menu
 
 
@@ -155,6 +155,14 @@ def ask(f, prompt="Enter value", type=str):
                 except ValueError:
                     return _f(evt, value)  # show the prompt again
     return _f
+
+
+def split_text_hint(cmdl):
+    if cmdl.endswith(' '):  # 前の文字が空白の場合はスキップする
+        text = ''
+    else:
+        text = next(split_words(cmdl, reverse=1), '')
+    return text.rpartition('.')  # -> text, sep, hint
 
 
 class AutoCompInterfaceMixin:
@@ -309,14 +317,6 @@ class AutoCompInterfaceMixin:
             self.AutoCompSetSeparator(ord(sep))
             self.AutoCompShow(len(hint), sep.join(words))
 
-    def _gen_words_hint(self):
-        cmdl = self.GetTextRange(self.bol, self.cpos)
-        if cmdl.endswith(' '):  # 前の文字が空白の場合はスキップする
-            text = ''
-        else:
-            text = next(split_words(cmdl, reverse=1), '')
-        return text.rpartition('.')  # -> text, sep, hint
-
     def clear_autocomp(self, evt):
         if self.AutoCompActive():
             self.AutoCompCancel()
@@ -403,7 +403,7 @@ class AutoCompInterfaceMixin:
                 modules = self._modules
             ## Module X.Y.Z
             else:
-                text, sep, hint = self._gen_words_hint()
+                text, sep, hint = split_text_hint(cmdl)
                 obj = self.eval(text)
                 modules = set(k for k, v in vars(obj).items() if inspect.ismodule(v))
             
@@ -431,7 +431,8 @@ class AutoCompInterfaceMixin:
             self.handler('quit', evt)
             return
         
-        text, sep, hint = self._gen_words_hint()
+        cmdl = self.GetTextRange(self.bol, self.cpos)
+        text, sep, hint = split_text_hint(cmdl)
         if not text:
             self.handler('quit', evt)
             self.message("- No autocompletion candidates or hints found.")
@@ -463,7 +464,8 @@ class AutoCompInterfaceMixin:
             self.handler('quit', evt)
             return
         
-        text, sep, hint = self._gen_words_hint()
+        cmdl = self.GetTextRange(self.bol, self.cpos)
+        text, sep, hint = split_text_hint(cmdl)
         if not text:
             self.handler('quit', evt)
             self.message("- No autocompletion candidates or hints found.")
@@ -2121,6 +2123,7 @@ class Buffer(EditorInterface, EditWindow):
         if not self.CanEdit():
             self.handler('quit', evt)
             return
+        
         p = self.cpos
         lst = self.get_style(p-1)
         rst = self.get_style(p)
@@ -3165,6 +3168,7 @@ class Nautilus(EditorInterface, Shell):
         """Called when space pressed."""
         if not self.CanEdit():
             return
+        
         cmdl = self.GetTextRange(self.bol, self.cpos)
         if re.match(r"import|from(\s*$|\s+[\w.]+\s+import)", cmdl):
             self.ReplaceSelection(' ')
@@ -3249,6 +3253,7 @@ class Nautilus(EditorInterface, Shell):
         if not self.CanEdit():
             self.handler('quit', evt)
             return
+        
         p = self.cpos
         lst = self.get_style(p-1)
         rst = self.get_style(p)
