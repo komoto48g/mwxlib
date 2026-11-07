@@ -322,17 +322,13 @@ class AutoCompInterfaceMixin:
             self.AutoCompCancel()
         self.message("")
 
-    def call_history_comp(self, evt):
+    def call_history_autocomp(self, evt):
         """Called when history-comp mode."""
         if not self.CanEdit():
             self.handler('quit', evt)
             return
         
         cmdl = self.GetTextRange(self.bol, self.cpos)
-        if cmdl.isspace() or self.bol != self.bolc:
-            self.handler('skip', evt)  # [tab pressed] => on_indent_line
-            return
-        
         hint = cmdl.strip()
         ls = [x.replace('\n', os.linesep + sys.ps2)
                 for x in self.history if x.startswith(hint)]  # case-sensitive match
@@ -2800,7 +2796,6 @@ class Nautilus(EditorInterface, Shell):
         C-down      : [0] retrieve next history
         C-j         : [0] tooltip of eval (for the selected or focused word)
         C-h  M-h    : [0] calltip of help (for the selected or focused func)
-        TAB         : [1] history-comp
         M-p         : [1] retrieve previous history in history-comp mode
         M-n         : [1] retrieve next history in history-comp mode
         M-.  C-.    : [2] word-comp
@@ -2973,8 +2968,8 @@ class Nautilus(EditorInterface, Shell):
                   'M-j pressed' : (0, _F(self.exec_region)),
                   'C-h pressed' : (0, self.call_helpTip),
                   'M-h pressed' : (0, self.call_helpDoc),
-                  'M-p pressed' : (1, self.call_history_comp),
-                  'M-n pressed' : (1, self.call_history_comp),
+                  'M-p pressed' : (1, self.call_history_autocomp),
+                  'M-n pressed' : (1, self.call_history_autocomp),
                     '. pressed' : (2, self.OnEnterDot),
                   'C-. pressed' : (2, self.call_word_autocomp),
                   'C-/ pressed' : (3, self.call_apropos_autocomp),
@@ -2987,21 +2982,20 @@ class Nautilus(EditorInterface, Shell):
             },
             1 : {  # history auto completion S-mode
                          'quit' : (0, clear),
-                         'skip' : (0, self.on_indent_line),
                     '* pressed' : (0, fork),
-                'enter pressed' : (0, lambda v: self.goto_char(self.eolc)),
+                'enter pressed' : (0, lambda v: self.goto_char(self.eolc)),  # lazy
                'escape pressed' : (0, clear),
                'S-left pressed' : (1, skip),
-              'S-left released' : (1, self.call_history_comp),
+              'S-left released' : (1, self.call_history_autocomp),
               'S-right pressed' : (1, skip),
-             'S-right released' : (1, self.call_history_comp),
+             'S-right released' : (1, self.call_history_autocomp),
                   'M-p pressed' : (1, _F(self._on_completion, step=1)),
                   'M-n pressed' : (1, _F(self._on_completion, step=-1)),
             '[a-z0-9_] pressed' : (1, skip),
-           '[a-z0-9_] released' : (1, self.call_history_comp),
+           '[a-z0-9_] released' : (1, self.call_history_autocomp),
             'S-[a-z\\] pressed' : (1, skip),
-           'S-[a-z\\] released' : (1, self.call_history_comp),
-                  '\\ released' : (1, self.call_history_comp),
+           'S-[a-z\\] released' : (1, self.call_history_autocomp),
+                  '\\ released' : (1, self.call_history_autocomp),
                  '*alt pressed' : (1, ),
                 '*ctrl pressed' : (1, ),
                '*shift pressed' : (1, ),
@@ -3172,11 +3166,9 @@ class Nautilus(EditorInterface, Shell):
         if not self.CanEdit():
             return
         cmdl = self.GetTextRange(self.bol, self.cpos)
-        if re.match(r"import\s*", cmdl)\
-          or re.match(r"from\s*$", cmdl)\
-          or re.match(r"from\s+([\w.]+)\s+import\s*", cmdl):
+        if re.match(r"import|from(\s*$|\s+[\w.]+\s+import)", cmdl):
             self.ReplaceSelection(' ')
-            self.handler('M-m pressed', None)  # => call_module_autocomp
+            self.handler('M-m pressed', evt)  # => call_module_autocomp
             return
         evt.Skip()
 

@@ -109,7 +109,6 @@ which has the following features:
       C-down : [0] retrieve next history
     C-j, M-j : [0] tooltip of eval (for the selected or focused word)
     C-h, M-h : [0] calltip of help (for the selected or focused func)
-         TAB : [1] history-comp-mode
          M-p : [1] retrieve previous history in comp-mode
          M-n : [1] retrieve next history in comp-mode
          M-. : [2] word-comp-mode
