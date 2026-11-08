@@ -114,11 +114,11 @@ class Debugger(Pdb):
                     'debug_end' : (0, self.on_debug_end, dispatch),
                    'debug_mark' : (1, self.on_debug_mark, dispatch),
                    'debug_next' : (1, self.on_debug_next, dispatch),
-                  'C-g pressed' : (1, lambda v: self.send_input('q')),
-                  'C-q pressed' : (1, lambda v: self.send_input('q')),
-                  'C-n pressed' : (1, lambda v: self.send_input('n')),
-                  'C-s pressed' : (1, lambda v: self.send_input('s')),
-                  'C-r pressed' : (1, lambda v: self.send_input('r')),
+                  'C-g pressed' : (1, lambda v: self.send_input("q")),
+                  'C-q pressed' : (1, lambda v: self.send_input("q")),
+                  'C-n pressed' : (1, lambda v: self.send_input("n")),
+                  'C-s pressed' : (1, lambda v: self.send_input("s")),
+                  'C-r pressed' : (1, lambda v: self.send_input("r")),
                   'C-b pressed' : (1, lambda v: self.set_breakpoint()),
                   'C-@ pressed' : (1, lambda v: self.jump_to_entry()),
                 'C-S-j pressed' : (1, lambda v: self.jump_to_lineno()),
@@ -132,19 +132,19 @@ class Debugger(Pdb):
         filename = self.curframe.f_code.co_filename
         ln = self.editor.buffer.cline + 1
         if ln not in self.get_file_breaks(filename):
-            self.send_input('b {}'.format(ln), echo=True)
+            self.send_input(f"b {ln}", echo=True)
 
     def jump_to_entry(self):
         """Jump to the first lineno of the code."""
         ln = self.editor.buffer.markline + 1
         if ln:
-            self.send_input('j {}'.format(ln), echo=True)
+            self.send_input(f"j {ln}", echo=True)
 
     def jump_to_lineno(self):
         """Jump to the lineno of the code."""
         ln = self.editor.buffer.cline + 1
         if ln:
-            self.send_input('j {}'.format(ln), echo=True)
+            self.send_input(f"j {ln}", echo=True)
 
     def exec_until_lineno(self):
         """Continue execution until the lineno of the code."""
@@ -154,17 +154,17 @@ class Debugger(Pdb):
         name = frame.f_code.co_name
         ln = self.editor.buffer.cline + 1
         if ln > lineno:
-            self.send_input('until {}'.format(ln))
-            self.message("--> {}:{}:{}".format(filename, ln, name), indent=0)
+            self.send_input(f"until {ln}")
+            self.message(f"--> {filename}:{ln}:{name}", indent=0)
         else:
             self.stamp_where()
 
     def stamp_where(self):
         """Stamp current where(frame) message."""
         ## cf. (print_stack_entry for frame in self.stack)
-        self.send_input('w')
+        self.send_input("w")
         if not self.verbose:
-            self.message("--> {}".format(where(self.curframe)), indent=0)
+            self.message(f"--> {where(self.curframe)}", indent=0)
 
     def send_input(self, c, echo=False):
         """Send input:str (echo message if needed)."""
@@ -179,7 +179,7 @@ class Debugger(Pdb):
         shell = self.interactive_shell
         shell.goto_char(shell.eolc)
         prefix = self.indents if indent else ''
-        print("{}{}".format(prefix, msg), file=self.stdout)
+        print(f"{prefix}{msg}", file=self.stdout)
 
     def watch(self, bp):
         """Start tracing."""
@@ -248,7 +248,7 @@ class Debugger(Pdb):
         try:
             frame = inspect.currentframe().f_back
             self.set_trace(frame)
-            self.send_input('s')
+            self.send_input("s")
             exec(cmd, globals, locals)
         except BdbQuit:
             pass
@@ -307,6 +307,7 @@ class Debugger(Pdb):
         for ln in self.get_file_breaks(filename):
             self._markbp(ln, 1)  # (>>) bp:white-arrow
         
+        ## Add pointer:mark when step next or jump.
         def _mark():
             buffer = self.editor.buffer
             if filename == buffer.filename:
@@ -323,8 +324,9 @@ class Debugger(Pdb):
     def on_debug_next(self, frame):
         """Called in preloop (cmdloop)."""
         shell = self.interactive_shell
-        pos = shell.cpos
+        pos = shell.bolc
         
+        ## Delete extra prompt (Pdb) in the current line. ▲スレッドのプロセスには未対応．
         def _next():
             shell.goto_char(shell.eolc)
             out = shell.GetTextRange(pos, shell.cpos)
@@ -446,12 +448,12 @@ class Debugger(Pdb):
     def print_stack_entry(self, frame_lineno, prompt_prefix=None):
         """Print the stack entry frame_lineno (frame, lineno).
         
-        (override) Change prompt_prefix.
-                   Add pointer:mark when step next or jump.
+        (override) Show message only when verbose is True.
+                   Change prompt_prefix.
         """
         if self.verbose:
             Pdb.print_stack_entry(self, frame_lineno,
-                prompt_prefix or "\n{}-> ".format(self.indents))
+                                        prompt_prefix or f"\n{self.indents}-> ")
         self.handler('debug_mark', frame_lineno[0])
 
     def user_call(self, frame, argument_list):
