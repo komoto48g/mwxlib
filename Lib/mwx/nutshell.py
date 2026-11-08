@@ -3185,39 +3185,6 @@ class Nautilus(EditorInterface, Shell):
             return
         evt.Skip()
 
-    @editable
-    def backward_kill_word(self):  # (override)
-        if not self.SelectedText:
-            if self.cpos <= self.bolc:
-                return
-            text, lp = self.CurLine
-            if text[:lp] == sys.ps2:
-                self.cpos -= lp        # Select ps2:prompt
-                self.WordLeftExtend()  # Select cr/lf chunks
-            else:
-                self.WordLeftExtend()
-                q = max(self.bol, self.bolc)  # for debugger mode: bol <= bolc
-                if self.cpos < q:
-                    self.cpos = q  # Don't skip back ps2:prompt
-        self.ReplaceSelection('')
-
-    @editable
-    def backward_kill_line(self):  # (override)
-        if not self.SelectedText:
-            if self.cpos <= self.bolc:
-                return
-            text, lp = self.CurLine
-            if text[:lp] == sys.ps2:
-                self.cpos -= lp        # Select ps2:prompt
-                self.WordLeftExtend()  # Select cr/lf chunks
-            else:
-                q = max(self.bol, self.bolc)  # for debugger mode: bol <= bolc
-                if self.cpos > q:
-                    self.cpos = q
-                else:
-                    self.WordLeftExtend()  # Select cr/lf chunks
-        self.ReplaceSelection('')
-
     def OnEnter(self, evt):
         """Called when enter pressed."""
         if not self.CanEdit():
@@ -3304,6 +3271,39 @@ class Nautilus(EditorInterface, Shell):
 
     def goto_previous_mark_arrow(self, selection=False):
         self.goto_previous_marker(0b110, selection)  # previous white/red-arrow
+
+    @editable
+    def backward_kill_word(self):  # (override)
+        if not self.SelectedText:
+            if self.cpos <= self.bolc:
+                return
+            text, lp = self.CurLine
+            if text[:lp] == sys.ps2:
+                self.cpos -= lp        # Select ps2:prompt
+                self.WordLeftExtend()  # Select cr/lf chunks
+            else:
+                self.WordLeftExtend()
+                q = max(self.bol, self.bolc)  # for debugger mode: bol <= bolc
+                if self.cpos < q:
+                    self.cpos = q  # Don't skip back ps2:prompt
+        self.ReplaceSelection('')
+
+    @editable
+    def backward_kill_line(self):  # (override)
+        if not self.SelectedText:
+            if self.cpos <= self.bolc:
+                return
+            text, lp = self.CurLine
+            if text[:lp] == sys.ps2:
+                self.cpos -= lp        # Select ps2:prompt
+                self.WordLeftExtend()  # Select cr/lf chunks
+            else:
+                q = max(self.bol, self.bolc)  # for debugger mode: bol <= bolc
+                if self.cpos > q:
+                    self.cpos = q
+                else:
+                    self.WordLeftExtend()  # Select cr/lf chunks
+        self.ReplaceSelection('')
 
     ## --------------------------------
     ## Magic caster of the shell.
