@@ -420,8 +420,8 @@ class AutoCompInterfaceMixin:
         except re.error as e:
             self.message("- re:miss compilation {!r} : {!r}".format(e, hint))
         except SyntaxError as e:
-            self.handler('quit', evt)
             self.message("- {} : {!r}".format(e, text))
+            self.handler('quit', evt)
         except Exception as e:
             self.message("- {} : {!r}".format(e, text))
 
@@ -434,8 +434,8 @@ class AutoCompInterfaceMixin:
         cmdl = self.GetTextRange(self.bol, self.cpos)
         text, sep, hint = split_text_hint(cmdl)
         if not text:
-            self.handler('quit', evt)
             self.message("- No autocompletion candidates or hints found.")
+            self.handler('quit', evt)
             return
         try:
             ## dir = introspect.getAttributeNames  # @TODO in wx ver 4.2.3
@@ -453,8 +453,8 @@ class AutoCompInterfaceMixin:
         except re.error as e:
             self.message("- re:miss compilation {!r} : {!r}".format(e, hint))
         except SyntaxError as e:
-            self.handler('quit', evt)
             self.message("- {} : {!r}".format(e, text))
+            self.handler('quit', evt)
         except Exception as e:
             self.message("- {} : {!r}".format(e, text))
 
@@ -467,8 +467,8 @@ class AutoCompInterfaceMixin:
         cmdl = self.GetTextRange(self.bol, self.cpos)
         text, sep, hint = split_text_hint(cmdl)
         if not text:
-            self.handler('quit', evt)
             self.message("- No autocompletion candidates or hints found.")
+            self.handler('quit', evt)
             return
         try:
             ## dir = introspect.getAttributeNames  # @TODO in wx ver 4.2.3.
@@ -486,8 +486,8 @@ class AutoCompInterfaceMixin:
         except re.error as e:
             self.message("- re:miss compilation {!r} : {!r}".format(e, hint))
         except SyntaxError as e:
-            self.handler('quit', evt)
             self.message("- {} : {!r}".format(e, text))
+            self.handler('quit', evt)
         except Exception as e:
             self.message("- {} : {!r}".format(e, text))
 
@@ -2127,8 +2127,12 @@ class Buffer(EditorInterface, EditWindow):
         p = self.cpos
         lst = self.get_style(p-1)
         rst = self.get_style(p)
-        if lst not in ('moji', 'word', 'rparen') or rst == 'word':
+        if lst not in ('moji', 'word', 'rparen'):
             self.handler('quit', evt)  # Don't enter autocomp
+            pass
+        elif rst == 'word':
+            self.ReplaceSelection('.')
+            return
         evt.Skip()
 
     def on_buffer_activate(self, evt):
@@ -3228,8 +3232,13 @@ class Nautilus(EditorInterface, Shell):
             self.ReplaceSelection('self')  # replace [.] --> [self.]
         elif lst in ('space', 'sep', 'lparen'):
             self.ReplaceSelection('self')
-        elif lst not in ('moji', 'word', 'rparen') or rst == 'word':
+        elif lst not in ('moji', 'word', 'rparen'):
+            self.ReplaceSelection('.')
             self.handler('quit', evt)  # Don't enter autocomp
+            return
+        elif rst == 'word':
+            self.ReplaceSelection('.')
+            return
         evt.Skip()
 
     def on_enter_escmap(self, evt):
