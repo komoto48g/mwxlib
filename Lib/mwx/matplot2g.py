@@ -463,6 +463,23 @@ class AxesImagePhantom:
         arr = getattr(self, attr)
         setattr(self, attr, np.hstack((arr, v)))
 
+    def get_crop(self):
+        """Get crop area (W:H:Left:Top) from ROI."""
+        nx, ny = self.region_pix
+        if nx.size:
+            xo, xp = nx
+            yp, yo = ny
+            return f"{xp-xo}:{yp-yo}:{xo}:{yo}"
+
+    def set_crop(self, crop):
+        """Set crop area (W:H:Left:Top) to ROI."""
+        w, h, xo, yo = map(float, crop.split(':'))
+        xo -= 0.5  # Correction with half-pixel offset.
+        yo -= 0.5  # Select left-top corner position.
+        nx = xo, xo + w
+        ny = yo, yo + h
+        self.region_pix = nx, ny
+
 
 class GraphPlot(MatplotPanel):
     """Graph panel for 2D graph.
