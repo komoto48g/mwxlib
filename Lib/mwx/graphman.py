@@ -1773,6 +1773,7 @@ class Frame(mwx.Frame):
         frame = None
         paths = list(dict.fromkeys(paths))  # 順序を保って重複を除く．
         try:
+            self.Raise()
             for i, path in enumerate(paths):
                 name = os.path.basename(path)
                 self.message("Loading {!r} ({} of {})...".format(name, i+1, len(paths)))
