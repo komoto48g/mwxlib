@@ -23,8 +23,7 @@ def read_info(path):
                ]
     with Popen(command, stdout=PIPE) as fp:
         ret, err = fp.communicate()
-        # if not err:
-        #     return eval(ret)
+    
     if fp.returncode == 0 and ret:
         return json.loads(ret.decode("utf-8"))
 
@@ -40,6 +39,7 @@ def capture_video(path, ss):
                ]
     with Popen(command, stdout=PIPE) as fp:
         buf, err = fp.communicate()
+    
     if fp.returncode != 0:
         raise RuntimeError(f"ffmpeg failed with code {fp.returncode}")
     if not buf:
@@ -243,26 +243,17 @@ class Plugin(Layer):
         frame = self.graph.frame
         if frame:
             try:
-                w, h, xo, yo = map(float, self.crop.Value.split(':'))
-                xo -= 0.5  # Correction with half-pixel offset.
-                yo -= 0.5  # Select left-top corner position.
-                nx = xo, xo+w
-                ny = yo, yo+h
-                frame.region = frame.xyfrompixel(nx, ny)
+                frame.set_crop(self.crop.Value)
             except Exception as e:
                 self.message("Failed to evaluate crop text;", e)
 
     def get_crop(self):
         """Get crop area (W:H:Left:Top) from ROI."""
         frame = self.graph.frame
-        if frame:
-            nx, ny = frame.xytopixel(frame.region)
-            if nx.size:
-                xo, xp = nx
-                yp, yo = ny
-                self.crop.Value = f"{xp-xo}:{yp-yo}:{xo}:{yo}"  # (W:H:left:top)
-                return
-        if self._path:
+        crop = frame.get_crop() if frame else None
+        if crop:
+            self.crop.Value = crop
+        elif self._path:
             self.crop.Value = "{}:{}:0:0".format(*self.video_size)
 
     def set_rate(self, rate):
