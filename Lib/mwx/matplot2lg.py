@@ -519,7 +519,7 @@ class LineProfile(LinePlot):
             if sel.shape[1] < 2:
                 return
             
-            xx, yy = sel[:,-2:]  # Get the last 2-selected line.
+            xx, yy = sel[:, -2:]  # Get the last 2-selected line.
             nx, ny = frame.xytopixel(xx, yy)  # Converts to pixel [ny,nx]
             lx = nx[1] - nx[0]
             ly = ny[1] - ny[0]
@@ -531,8 +531,8 @@ class LineProfile(LinePlot):
                 nv = (0, 0)
             
             buffer = frame.buffer
-            if len(buffer.shape) > 2:   # RGB image
-                buffer = buffer[:,:,0]  # Use a single channel.
+            if len(buffer.shape) > 2:
+                buffer = buffer[:, :, 0]  # Use a single (R) channel for RGB image.
             
             ## ピクセル空間：長さ L, サイズ N 分割でラインプロファイルをとる．
             lw = self._linewidth
