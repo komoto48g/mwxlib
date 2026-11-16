@@ -1588,9 +1588,9 @@ class GraphPlot(MatplotPanel):
         xs, ys = self.get_current_mark()
         self.xlim += xs[-1] - (self.xlim[1] + self.xlim[0]) / 2
         self.ylim += ys[-1] - (self.ylim[1] + self.ylim[0]) / 2
+        self.draw()
         self.selector = (xs, ys)
         self.trace_point(xs, ys, type=MARK)
-        self.draw()
 
     def OnMarkSkipNext(self, evt):
         n = self.markers.shape[1]
