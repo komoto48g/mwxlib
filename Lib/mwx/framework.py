@@ -1,7 +1,7 @@
 #! python3
 """mwxlib framework.
 """
-__version__ = "1.13.8"
+__version__ = "1.13.10"
 __author__ = "Kazuya O'moto <komoto@jeol.co.jp>"
 
 from contextlib import contextmanager
@@ -332,21 +332,6 @@ class CtrlInterface(KeyCtrlInterfaceMixin):
         def _N(event):
             return partial(self._event_handler, event)
         
-        def on_focus_set(evt):
-            if self:
-                self.handler('focus_set', evt)
-            evt.Skip()
-        self.Bind(wx.EVT_SET_FOCUS, on_focus_set)
-        
-        def on_focus_kill(evt):
-            if self:
-                self.__key = ''
-                self.__button = ''
-                self.__isDragging = False
-                self.handler('focus_kill', evt)
-            evt.Skip()
-        self.Bind(wx.EVT_KILL_FOCUS, on_focus_kill)
-        
         self.Bind(wx.EVT_CHAR_HOOK, self.on_hotkey_press)
         self.Bind(wx.EVT_KEY_DOWN, self.on_hotkey_down)
         self.Bind(wx.EVT_KEY_UP, self.on_hotkey_up)
@@ -374,6 +359,9 @@ class CtrlInterface(KeyCtrlInterfaceMixin):
         
         self.Bind(wx.EVT_MOUSE_CAPTURE_LOST, _N('capture_lost'))
         self.Bind(wx.EVT_MOUSE_CAPTURE_CHANGED, _N('capture_changed'))
+        
+        self.Bind(wx.EVT_SET_FOCUS, _N('focus_set'))
+        self.Bind(wx.EVT_KILL_FOCUS, _N('focus_kill'))
 
     def on_hotkey_press(self, evt):  # <wx._core.KeyEvent>
         """Called when a key is pressed."""
@@ -444,8 +432,12 @@ class CtrlInterface(KeyCtrlInterfaceMixin):
             pass
 
     def _event_handler(self, event, evt):  # <wx._core.Event>
-        if self.handler(event, evt) is None:
-            evt.Skip()
+        if self:
+            self.__key = ''
+            self.__button = ''
+            self.__isDragging = False
+            self.handler(event, evt)
+        evt.Skip()
 
 
 ## --------------------------------
