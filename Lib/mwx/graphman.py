@@ -23,6 +23,7 @@ from numpy import nan, inf  # noqa # necessary to eval
 
 from matplotlib import cm
 from matplotlib import colors
+from matplotlib import pyplot as plt
 from PIL import Image
 from PIL.TiffImagePlugin import TiffImageFile
 
@@ -33,6 +34,37 @@ from .controls import KnobCtrlPanel, Icon
 from .framework import CtrlInterface, AuiNotebook, Menu, FSM
 from .matplot2g import GraphPlot
 from .matplot2lg import Histogram
+
+
+def imshow(src):
+    plt.imshow(src, cmap=cm.gray)
+    plt.grid(False)
+    plt.show()
+
+
+def plot(*args, **kwargs):
+    plt.plot(*args, **kwargs)
+    plt.grid(True)
+    plt.show()
+
+
+def mplot(*args, **kwargs):
+    for x in args:
+        plt.plot(x, **kwargs)
+    plt.grid(True)
+    plt.show()
+
+
+def scatter(x, y, *args, **kwargs):
+    plt.scatter(x, y, *args, **kwargs)
+    plt.grid(True)
+    plt.show()
+
+
+def clear():
+    """clear figure (and the stack of memory)."""
+    plt.close()
+    plt.clf()
 
 
 class Thread:
@@ -933,6 +965,13 @@ class Frame(mwx.Frame):
         ## Add useful built-in functions and self methods.
         builtins.require = self.require
         builtins.register = self.register
+        
+        ## maplotlib (in-shell use only).
+        builtins.imshow = imshow
+        builtins.plot = plot
+        builtins.mplot = mplot
+        builtins.scatter = scatter
+        builtins.clear = clear
 
     def Destroy(self):
         ## Remove built-in functions and self methods.
