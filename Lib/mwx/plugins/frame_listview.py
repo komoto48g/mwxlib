@@ -15,10 +15,6 @@ from mwx.graphman import Layer
 class InfoDialog(wx.Dialog, CtrlInterface):
     """Modal dialog for displaying text information.
     """
-    Value = property(
-        lambda self: self._ctrl.GetValue(),
-        lambda self, v: self._ctrl.SetValue(v))
-
     def __init__(self, *args, **kwargs):
         wx.Dialog.__init__(self, *args, **kwargs)
         CtrlInterface.__init__(self)
@@ -187,9 +183,10 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
                     pos=self.ClientToScreen((sum(lw[:col]), rect.y)),
                     size=(lw[col], rect.height * max(2, text.count('\n'))),
                     style=wx.BORDER_STATIC) as dlg:
-                dlg.Value = text
+                dlg._ctrl.Value = text
+                dlg._ctrl.SetSelection(-1, -1)  # Select all the text.
                 if dlg.ShowModal() == wx.ID_OK:
-                    return dlg.Value
+                    return dlg._ctrl.Value
         finally:
             self.SetFocus()
 
@@ -222,8 +219,8 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
         if i == -1:
             return
         selected_frames = self.get_selected_frames() or [self.target.frames[i]]
-        self.info_dlg.Value = '\n\n'.join(f"# {frame.name}\n" + pformat(frame.attributes, sort_dicts=False)
-                                          for frame in selected_frames)
+        self.info_dlg._ctrl.Value = '\n\n'.join(f"# {frame.name}\n"
+                + pformat(frame.attributes, sort_dicts=False) for frame in selected_frames)
         self.info_dlg.ShowModal()
         self.SetFocus()
 
