@@ -560,21 +560,21 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
         self.SetSizer(pack(self, [], orient=wx.VERTICAL))
         self.SetupScrolling()
         
-        self._groups = []
-        self._params = []
+        self.__groups = []
+        self.__params = []
         
         self.menu = [
             (wx.ID_COPY, "&Copy params", "Copy params",
                 lambda v: self.copy_to_clipboard(checked_only=wx.GetKeyState(wx.WXK_SHIFT)),
-                lambda v: v.Enable(self._params != [])),
+                lambda v: v.Enable(self.__params != [])),
             
             (wx.ID_PASTE, "&Paste params", "Read params",
                 lambda v: self.paste_from_clipboard(checked_only=wx.GetKeyState(wx.WXK_SHIFT)),
-                lambda v: v.Enable(self._params != [])),
+                lambda v: v.Enable(self.__params != [])),
             (),
             (wx.ID_RESET, "&Reset params", "Reset params",
                 lambda v: self.set_params(checked_only=wx.GetKeyState(wx.WXK_SHIFT)),
-                lambda v: v.Enable(self._params != [])),
+                lambda v: v.Enable(self.__params != [])),
         ]
         self.Bind(wx.EVT_CONTEXT_MENU, lambda v: Menu.Popup(self, self.menu))
         self.Bind(wx.EVT_LEFT_DOWN, self.OnToggleFold)
@@ -607,29 +607,29 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
     ## --------------------------------
     @property
     def layout_groups(self):
-        return self._groups
+        return self.__groups
 
     def is_group_enabled(self, groupid, pred=all):
-        return pred(win.Enabled for win in self._groups[groupid])
+        return pred(win.Enabled for win in self.__groups[groupid])
 
     def enable_group(self, groupid, p=True):
-        for win in self._groups[groupid]:  # child could be deep nesting
+        for win in self.__groups[groupid]:  # child could be deep nesting
             win.Enable(p)
 
     def disable_group(self, groupid):
-        for win in self._groups[groupid]:  # child could be deep nesting
+        for win in self.__groups[groupid]:  # child could be deep nesting
             win.Disable()
 
     def is_group_shown(self, groupid):
         # child = self.Sizer.Children[groupid]
         # return child.IsShown()
-        return self.Sizer.IsShown(groupid % len(self._groups))
+        return self.Sizer.IsShown(groupid % len(self.__groups))
 
     def show_group(self, groupid, p=True):
         """Show/hide all including the box."""
         # child = self.Sizer.Children[groupid]
         # child.Show(p)
-        self.Sizer.Show(groupid % len(self._groups), p)
+        self.Sizer.Show(groupid % len(self.__groups), p)
         self.Layout()
 
     def is_group_folded(self, groupid):
@@ -702,7 +702,7 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
                     yield from _flatiter(c)
                 elif isinstance(c, wx.Object):
                     yield c
-        self._groups.append(list(_flatiter(objs)))
+        self.__groups.append(list(_flatiter(objs)))
         
         ## Parameters : Params or widgets that have a `value`.
         def _variter(objects):
@@ -711,14 +711,14 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
                     yield c.param
                 elif hasattr(c, 'value'):
                     yield c
-        self._params.append(list(_variter(objs)))
+        self.__params.append(list(_variter(objs)))
         
         ## Set appearance of the layout group.
         self.show_group(-1, visible)
         self.fold_group(-1, not show)
         self.Sizer.Fit(self)
         
-        return self._groups[-1]
+        return self.__groups[-1]
 
     ## --------------------------------
     ## 外部入出力／クリップボード通信．
@@ -732,7 +732,7 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
         self.set_params(v)
 
     def get_params(self, checked_only=False):
-        params = chain(*self._params)
+        params = chain(*self.__params)
         if not checked_only:
             return params
         return filter(lambda c: getattr(c, 'check', None), params)

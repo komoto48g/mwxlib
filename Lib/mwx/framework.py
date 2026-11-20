@@ -320,6 +320,7 @@ class CtrlInterface(KeyCtrlInterfaceMixin):
         self.__key = ''
         self.__button = ''
         self.__isDragging = False
+        
         self.__handler = FSM({  # DNA<CtrlInterface>
                 None : {},
                 0 : {},

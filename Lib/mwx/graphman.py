@@ -325,31 +325,31 @@ class LayerInterface(CtrlInterface):
     @property
     def Arts(self):
         """List of artists <matplotlib.artist.Artist>."""
-        return self._arts
+        return self.__arts
 
     @Arts.setter
     def Arts(self, arts):
-        for art in (set(self._arts) - set(arts)):
+        for art in (set(self.__arts) - set(arts)):
             art.remove()
-        self._arts = list(arts)
+        self.__arts = list(arts)
         try:
             ## @TODO: Multiple views are not assumed here.
-            view = self._arts[0].figure.canvas.Parent
-            view.extra_artists[self.Name] = self._arts
+            view = self.__arts[0].figure.canvas.Parent
+            view.extra_artists[self.Name] = self.__arts
         except Exception:
             pass
 
     @Arts.deleter
     def Arts(self):
-        for art in self._arts:
+        for art in self.__arts:
             art.remove()
         try:
             ## @TODO: Multiple views are not assumed here.
-            view = self._arts[0].figure.canvas.Parent
+            view = self.__arts[0].figure.canvas.Parent
             view.extra_artists[self.Name] = []
         except Exception:
             pass
-        self._arts = []
+        self.__arts = []
 
     def attach_artists(self, axes, *artists):
         """Attach artists (e.g., patches) to the target axes."""
@@ -367,7 +367,7 @@ class LayerInterface(CtrlInterface):
             CtrlInterface.__init__(self)
         
         self.parent = parent
-        self._arts = []
+        self.__arts = []
         
         try:
             ## Check if parameters exists without triggering dynamic lookup.
