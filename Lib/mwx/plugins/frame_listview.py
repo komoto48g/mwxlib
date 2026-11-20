@@ -76,7 +76,7 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
         
         self.handler.update({  # DNA<frame_listview>
             0 : {
-                'enter pressed' : (0, self.OnShowItems),  # -> frame_shown
+                # 'enter pressed' : (0, self.OnShowItems),  # -> frame_shown
                'delete pressed' : (0, self.OnRemoveItems),  # -> frame_removed/shown
                   'C-a pressed' : (0, self.OnSelectAllItems),
                   'M-a pressed' : (0, self.OnEditAnnotation),
@@ -85,10 +85,10 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
                  'M-up pressed' : (0, self.target.OnPageUp),
                'M-down pressed' : (0, self.target.OnPageDown),
               'M-enter pressed' : (0, self.OnShowAttributes),
-             'Lbutton dblclick' : (0, self.OnLeftDClick),
             },
         })
         
+        self.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.OnShowItems)  # enter/dblclick
         self.Bind(wx.EVT_LIST_COL_CLICK, self.OnSortItems)
         self.Bind(wx.EVT_LIST_ITEM_SELECTED, self.OnItemSelected)
         
@@ -216,26 +216,6 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
     def OnSelectAllItems(self, evt):
         for j in range(self.ItemCount):
             self.Select(j)
-
-    def OnLeftDClick(self, evt):
-        pos = evt.Position
-        row, flags = self.HitTest(pos)
-        if row < 0:
-            evt.Skip()
-            return
-        col = 0
-        x = 0
-        while 1:
-            x += self.GetColumnWidth(col)
-            if x > pos.x:
-                break
-            col += 1
-        if col == 5:
-            self.OnEditUnit(evt)
-        elif col == 7:
-            self.OnEditAnnotation(evt)
-        else:
-            self.OnShowItems(evt)
 
     def OnShowAttributes(self, evt):
         i = self.FocusedItem
