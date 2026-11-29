@@ -1986,7 +1986,7 @@ class Buffer(EditorInterface, EditWindow):
                'escape pressed' : (-1, self.on_enter_escmap),
                   'C-h pressed' : (0, self.call_helpTip),
                   'M-h pressed' : (0, self.call_helpDoc),
-                    '. pressed' : (2, self.OnEnterDot),
+                    '. pressed' : (2, self.OnDot),
                   'C-. pressed' : (2, self.call_word_autocomp),
                   'C-/ pressed' : (3, self.call_apropos_autocomp),
                   'M-. pressed' : (2, self.call_word_autocomp),
@@ -2119,7 +2119,8 @@ class Buffer(EditorInterface, EditWindow):
         self.update_caption()
         evt.Skip()
 
-    def OnEnterDot(self, evt):
+    def OnDot(self, evt):
+        """Called when dot [.] pressed."""
         if not self.CanEdit():
             self.handler('quit', evt)
             return
@@ -2128,12 +2129,12 @@ class Buffer(EditorInterface, EditWindow):
         lst = self.get_style(p-1)
         rst = self.get_style(p)
         if lst not in ('moji', 'word', 'rparen'):
+            self.ReplaceSelection('.')
             self.handler('quit', evt)  # Don't enter autocomp
-            pass
         elif rst == 'word':
             self.ReplaceSelection('.')
-            return
-        evt.Skip()
+        else:
+            evt.Skip()
 
     def on_buffer_activate(self, evt):
         """Called when the buffer (self) is activated."""
@@ -2977,7 +2978,7 @@ class Nautilus(EditorInterface, Shell):
                   'M-h pressed' : (0, self.call_helpDoc),
                   'M-p pressed' : (1, self.call_history_autocomp),
                   'M-n pressed' : (1, self.call_history_autocomp),
-                    '. pressed' : (2, self.OnEnterDot),
+                    '. pressed' : (2, self.OnDot),
                   'C-. pressed' : (2, self.call_word_autocomp),
                   'C-/ pressed' : (3, self.call_apropos_autocomp),
                   'C-, pressed' : (4, self.call_text_autocomp),
@@ -3219,7 +3220,7 @@ class Nautilus(EditorInterface, Shell):
             self.exec_cmdline()  # Execute command lines directly.
             # evt.Skip()  # => processLine => push
 
-    def OnEnterDot(self, evt):
+    def OnDot(self, evt):
         """Called when dot [.] pressed."""
         if not self.CanEdit():
             self.handler('quit', evt)
@@ -3228,18 +3229,15 @@ class Nautilus(EditorInterface, Shell):
         p = self.cpos
         lst = self.get_style(p-1)
         rst = self.get_style(p)
-        if p == self.bolc:
-            self.ReplaceSelection('self')  # replace [.] --> [self.]
-        elif lst in ('space', 'sep', 'lparen'):
-            self.ReplaceSelection('self')
+        if lst in ('space', 'sep', 'lparen'):
+            self.ReplaceSelection('self.')  # replace [.] --> [self.]
         elif lst not in ('moji', 'word', 'rparen'):
             self.ReplaceSelection('.')
             self.handler('quit', evt)  # Don't enter autocomp
-            return
         elif rst == 'word':
             self.ReplaceSelection('.')
-            return
-        evt.Skip()
+        else:
+            evt.Skip()
 
     def on_enter_escmap(self, evt):
         self._caret_mode = self.CaretPeriod
