@@ -710,7 +710,7 @@ class GraphPlot(MatplotPanel):
         self._rectarts = []
         self.rected.set_clip_on(False)
         
-        self._isPicked = None
+        self._picker = None
         self._linesel = None
         self.selected.set_picker(8)
         self.selected.set_clip_on(False)
@@ -1161,12 +1161,12 @@ class GraphPlot(MatplotPanel):
     ## --------------------------------
 
     def on_pick(self, evt):  # <matplotlib.backend_bases.PickEvent>
-        """Pickup image and other arts.
-        Called (maybe) after mouse buttons are pressed.
+        """Pickup image and other arts (override).
+        Called after mouse buttons are pressed.
         """
         ## canvas 全体に有効だが，分割された axes (colorbar 領域など) は無効．
         ## image - plot が重なっている場合，plot -> image の順に呼び出される．
-        ## 多重呼び出しが起きないように _isPicked フラグで排他制御する．
+        ## 多重呼び出しが起きないように _picker フラグで排他制御する．
         
         if evt.mouseevent.button != 1 or not evt.artist.get_visible():
             return
@@ -1176,36 +1176,36 @@ class GraphPlot(MatplotPanel):
         
         ## 画像が選択された場合．
         if evt.artist in self._frames:
-            if self._isPicked:
-                self._isPicked = None  # release pick guard
+            if self._picker:
+                self._picker = None  # release pick guard
             else:
                 self.handler('image_picked', evt)
         
         ## その他のプロットが選択された場合．
         else:
             if evt.artist is self.marked:
-                self._isPicked = 'mark'  # image pick gurad
+                self._picker = 'mark'  # image pick gurad
                 self.handler('mark_picked', evt)
                 
             elif evt.artist is self.rected:
-                self._isPicked = 'region'  # image pick gurad
+                self._picker = 'region'  # image pick gurad
                 self.handler('region_picked', evt)
                 
             elif evt.artist is self.selected:
                 if (self.selector.shape[1] < 2       # single selector
                   or wx.GetKeyState(wx.WXK_SHIFT)):  # or polygon mode
                     return
-                self._isPicked = 'line'  # image pick gurad
+                self._picker = 'line'  # image pick gurad
                 self.handler('line_picked', evt)
             else:
-                self._isPicked = 'art'
+                self._picker = 'art'
                 MatplotPanel.on_pick(self, evt)  # [art_picked]
 
     def on_picker_lock(self, evt):
-        self._isPicked = True
+        self._picker = True
 
     def on_picker_unlock(self, evt):
-        self._isPicked = False
+        self._picker = False
 
     def OnImagePicked(self, evt):  # <matplotlib.backend_bases.PickEvent>
         x = evt.mouseevent.xdata

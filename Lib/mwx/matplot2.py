@@ -322,8 +322,7 @@ class MatplotPanel(wx.Panel):
         ]
         
         self.__key = ''
-        self._isMenu = None
-        self._isDragging = False  # True if dragging. (None if dblclicked)
+        self.__isDragging = False  # True if dragging. (None if dblclicked)
         
         ## Initialize the plot figure.
         # <matplotlib.axes.Axes>
@@ -543,17 +542,17 @@ class MatplotPanel(wx.Panel):
     ## --------------------------------
 
     def on_menu_lock(self, evt):  # <matplotlib.backend_bases.MouseEvent>
-        self._isMenu = 1
+        self._menup = 1
 
     def on_menu(self, evt):  # <matplotlib.backend_bases.MouseEvent>
-        if self._isMenu:
+        if self._menup:
             self.canvas.SetFocus()
             Menu.Popup(self, self.menu)
-        self._isMenu = 0
+        self._menup = 0
 
     def on_pick(self, evt):  # <matplotlib.backend_bases.PickEvent>
         """Find index near (x, y) and set the selector.
-        Called (maybe) after mouse button pressed.
+        Called after mouse button pressed.
         """
         if evt.mouseevent.button != 1 or not evt.artist.get_visible():
             return
@@ -589,10 +588,8 @@ class MatplotPanel(wx.Panel):
             evt.Skip()
 
     def on_hotkey_down(self, evt):  # <wx._core.KeyEvent>
-        """Called when a key is pressed while dragging.
-        Specifically called when the mouse is being captured.
-        """
-        if self._isDragging:
+        """Called when a key is pressed while dragging, specifically when the mouse is captured."""
+        if self.__isDragging:
             self.on_hotkey_press(evt)
         else:
             evt.Skip()
@@ -624,21 +621,21 @@ class MatplotPanel(wx.Panel):
         key = self._on_mouse_event(evt)
         self.p_event = _MouseEventData(evt)
         if evt.dblclick:
-            self._isDragging = None
+            self.__isDragging = None
             self.handler(f'{key}button dblclick', evt)
         else:
-            self._isDragging = False
+            self.__isDragging = False
             self.handler(f'{key}button pressed', evt)
 
     def on_button_release(self, evt):  # <matplotlib.backend_bases.MouseEvent>
         """Called when the mouse button is released."""
         key = self._on_mouse_event(evt)
-        if self._isDragging:
-            self._isDragging = False
+        if self.__isDragging:
+            self.__isDragging = False
             self.handler(f'{key}drag end', evt)
             self.handler(f'{key}button released', evt)
         else:
-            if self._isDragging is None:  # dblclick end
+            if self.__isDragging is None:  # dblclick end
                 return
             self.handler(f'{key}button released', evt)
         self.p_event = None
@@ -647,8 +644,8 @@ class MatplotPanel(wx.Panel):
         """Called when the mouse is moved."""
         key = self._on_mouse_event(evt)
         if evt.button in (1, 2, 3):
-            if not self._isDragging:
-                self._isDragging = True
+            if not self.__isDragging:
+                self.__isDragging = True
                 self.handler(f'{key}drag begin', evt)
             else:
                 self.handler(f'{key}drag move', evt)
