@@ -286,8 +286,8 @@ class LayerInterface(CtrlInterface):
         category: title of notebook holder, otherwise None for single pane
         caption:  flag to set the pane caption to be visible
                   a string can also be specified (default is __module__)
-        dockable: flag to set the pane to be dockable
-                  type: bool or dock:int (1:t, 2:r, 3:b, 4:l, 5:c)
+        dockable: flag to set the pane to be dockable or dock_direction
+                  type: bool or int (1:top, 2:right, 3:bottom, 4:left, 5:center)
         reloadable: flag to set the Layer to be reloadable
         unloadable: flag to set the Layer to be unloadable
     
@@ -1170,13 +1170,13 @@ class Frame(mwx.Frame):
         
         plug = self.get_plug(name)
         if plug:
-            dock = plug.dockable
-            if not isinstance(dock, bool):
-                pane.dock_direction = dock
+            dockable = plug.dockable
+            if not isinstance(dockable, bool):
+                pane.dock_direction = dockable
             if not plug.caption:
-                pane.CaptionVisible(False)        # no caption bar
-                pane.Gripper(dock not in (0, 5))  # show a grip when docked
-            pane.Dockable(dock)
+                pane.CaptionVisible(False)
+                pane.Gripper(dockable not in (0, 5))  # Show a grip instead of caption bar.
+            pane.Dockable(dockable)
         
         if not pane.dock_direction:
             pane.Float()
@@ -1232,7 +1232,7 @@ class Frame(mwx.Frame):
             yield module.__plug__
 
     def load_plug(self, root, session=None, force=False, show=False,
-                        dock=0, floating_pos=None, floating_size=None,
+                        dock=False, floating_pos=None, floating_size=None,
                         **kwargs):
         """Load plugin.
         
@@ -1243,7 +1243,7 @@ class Frame(mwx.Frame):
             session: Conditions for initializing the plug and starting session
             force: force loading even if it is already loaded
             show: the pane is shown after loaded
-            dock: dock_direction (1:top, 2:right, 3:bottom, 4:left, 5:center)
+            dock: dock_direction:int (1:top, 2:right, 3:bottom, 4:left, 5:center)
             floating_pos: posision of floating window
             floating_size: size of floating window
             **kwargs: keywords for plugin <Layer>
@@ -1342,9 +1342,13 @@ class Frame(mwx.Frame):
         if pane.IsOk():
             show = show or pane.IsShown()
             props.update(
-                dock_direction=pane.IsDocked() and pane.dock_direction,
-                floating_pos=floating_pos or pane.floating_pos[:],  # copy unloading pane
-                floating_size=floating_size or pane.floating_size[:],  # copy unloading pane
+                dock_direction=pane.dock_direction if pane.IsDocked() else 0,
+                dock_proportion=pane.dock_proportion,
+                dock_layer=pane.dock_layer,
+                dock_pos=pane.dock_pos,
+                dock_row=pane.dock_row,
+                floating_pos=floating_pos or pane.floating_pos[:],     # copy unloading pane list
+                floating_size=floating_size or pane.floating_size[:],  # copy unloading pane list
             )
             self.unload_plug(name)
         

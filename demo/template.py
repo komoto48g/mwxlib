@@ -13,7 +13,7 @@ from mwx.graphman import Layer, Frame
 class Plugin(Layer):
     """Plugin template ver.1
     """
-    menukey = "Plugins/&Templates/&template ver.1"
+    menukey = "Plugins/&Templates/"
     category = "Test"
     caption = True
 
@@ -46,4 +46,4 @@ if __name__ == "__main__":
     from mwx.testsuite import *
 
     with testFrame(Frame) as frm:
-        frm.load_plug(Plugin, show=1, dock=4)
+        frm.load_plug(Plugin, show=1)
