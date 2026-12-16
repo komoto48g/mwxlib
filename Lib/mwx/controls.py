@@ -369,8 +369,7 @@ class Knob(wx.Panel):
         self._text = wx.TextCtrl(self, size=(tw, h), style=wx.TE_PROCESS_ENTER)
         self._text.Bind(wx.EVT_TEXT_ENTER, self.OnTextEnter)
         self._text.Bind(wx.EVT_KILL_FOCUS, self.OnTextExit)
-        self._text.Bind(wx.EVT_KEY_DOWN, self.OnTextKeyDown)
-        self._text.Bind(wx.EVT_KEY_UP, self.OnTextKeyUp)
+        self._text.Bind(wx.EVT_CHAR_HOOK, self.OnChar)
         self._text.Bind(wx.EVT_MOUSEWHEEL, self.OnMouseWheel)
         self._text.Bind(wx.EVT_MIDDLE_DOWN, lambda v: self._par.reset())
         
@@ -515,16 +514,14 @@ class Knob(wx.Panel):
         if key == wx.WXK_DOWN: return any(_focus(c) for c in ls[i+1:])
         if key == wx.WXK_UP: return any(_focus(c) for c in ls[i-1::-1])
 
-    def OnTextKeyUp(self, evt):  # <wx._core.KeyEvent>
-        evt.Skip()
-
-    def OnTextKeyDown(self, evt):  # <wx._core.KeyEvent>
+    def OnChar(self, evt):  # <wx._core.KeyEvent>
         key = evt.GetKeyCode()
         if key == wx.WXK_DOWN: return self._shift_control(evt, -1)
         if key == wx.WXK_UP: return self._shift_control(evt, 1)
         if key == wx.WXK_ESCAPE:
             self._par.reset(self._par.value, internal_callback=None)  # restore value
-        evt.Skip()
+        # evt.Skip()
+        evt.DoAllowNextEvent()  # Don't propagate to the parent.
 
     def OnTextEnter(self, evt):  # <wx._core.CommandEvent>
         evt.Skip()
