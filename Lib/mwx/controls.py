@@ -427,6 +427,11 @@ class Knob(wx.Panel):
         self._par.knobs.remove(self)  # パラメータの関連付けを解除する
         evt.Skip()
 
+    def Enable(self, p=True):
+        self._label.Enable(p)
+        self._ctrl.Enable(p)
+        self._text.Enable(p)
+
     def update_range(self):
         """Called when range is being changed (internal use only)."""
         v = self._par
@@ -497,22 +502,11 @@ class Knob(wx.Panel):
 
     def OnMouseWheel(self, evt):  # <wx._core.MouseEvent>
         self._shift_control(evt, (1 if evt.WheelRotation > 0 else -1))
-        evt.Skip(False)
 
     def OnCtrlKeyDown(self, evt):  # <wx._core.KeyEvent>
         key = evt.GetKeyCode()
         if key == wx.WXK_LEFT: return self._shift_control(evt, -1)
         if key == wx.WXK_RIGHT: return self._shift_control(evt, 1)
-        
-        def _focus(c):
-            if isinstance(c, Knob) and c._ctrl.IsEnabled():
-                c._ctrl.SetFocus()
-                return True
-        
-        ls = next(x for x in self.Parent.layout_groups if self in x)
-        i = ls.index(self)
-        if key == wx.WXK_DOWN: return any(_focus(c) for c in ls[i+1:])
-        if key == wx.WXK_UP: return any(_focus(c) for c in ls[i-1::-1])
 
     def OnChar(self, evt):  # <wx._core.KeyEvent>
         key = evt.GetKeyCode()
@@ -541,11 +535,6 @@ class Knob(wx.Panel):
     def OnPress(self, evt):  # <wx._core.CommandEvent>
         self._par.callback('updated', self._par)
         evt.Skip()
-
-    def Enable(self, p=True):
-        self._label.Enable(p)
-        self._ctrl.Enable(p)
-        self._text.Enable(p)
 
 
 class KnobCtrlPanel(scrolled.ScrolledPanel):
@@ -665,17 +654,6 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
         """
         objs = [Knob(self, c, **kwargs) if isinstance(c, Param)
                 else c for c in items]
-        
-        ## Note: Elements of StaticBoxSizer should be created as children of its wxStaticBox.
-        ##       Reparent them here --> in pack() as a fallback.
-        # if title is not None:
-        #     box = wx.StaticBox(self, -1, title)
-        #     for obj in objs:
-        #         try:
-        #             obj.Reparent(box)
-        #         except AttributeError:
-        #             pass
-        #     title = box
         
         p = wx.EXPAND if expand > 0 else wx.ALIGN_CENTER
         if row > 0:
