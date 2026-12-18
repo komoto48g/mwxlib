@@ -336,16 +336,7 @@ class Knob(wx.Panel):
         self._par = param
         self._par.knobs.append(self)  # パラメータの関連付けを行う
         
-        if not type:
-            type = 'slider'
-            if cw < 0:
-                cw = 0
-        elif type == 'choice':
-            if cw < 0:
-                cw = 20
-            cw += tw
-            tw = 0
-        
+        ## Set label style
         label = self._par.name + '  '
         
         if style == 'chkbox' or style == 'checkbox':
@@ -357,7 +348,7 @@ class Knob(wx.Panel):
             self._label = pb.PlateButton(self, label=label, size=(lw, -1),
                                          style=pb.PB_STYLE_DEFAULT | pb.PB_STYLE_SQUARE)
             self._label.Bind(wx.EVT_BUTTON, self.OnPress)
-        elif not style:
+        elif style is None:
             self._label = wx.StaticText(self, label=label, size=(lw, -1))
         else:
             raise Exception(f"unknown style: {style!r}")
@@ -366,6 +357,7 @@ class Knob(wx.Panel):
         self._label.SetToolTip(self._par._tooltip)
         self._label.Enable(lw)  # skip focus
         
+        ## Set text control
         self._text = wx.TextCtrl(self, size=(tw, h), style=wx.TE_PROCESS_ENTER)
         self._text.Bind(wx.EVT_TEXT_ENTER, self.OnTextEnter)
         self._text.Bind(wx.EVT_KILL_FOCUS, self.OnTextExit)
@@ -374,6 +366,17 @@ class Knob(wx.Panel):
         self._text.Bind(wx.EVT_MIDDLE_DOWN, lambda v: self._par.reset())
         
         self._text.Enable(tw)  # skip focus
+        
+        ## Set control type
+        if not type:
+            type = 'slider'
+            if cw < 0:
+                cw = 0
+        elif type == 'choice':
+            if cw < 0:
+                cw = 20
+            cw += tw
+            tw = 0
         
         if type == 'slider':
             self._ctrl = wx.Slider(self, size=(cw, h), style=wx.SL_HORIZONTAL)
@@ -410,6 +413,7 @@ class Knob(wx.Panel):
         self._ctrl.Bind(wx.EVT_MIDDLE_DOWN, lambda v: self._par.reset())
         self._ctrl.Enable(cw)  # skip focus
         
+        ## Layout and initialization.
         c = (cw and type != 'vspin')
         self.SetSizer(
             pack(self, (
