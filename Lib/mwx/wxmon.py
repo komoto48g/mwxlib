@@ -53,7 +53,6 @@ class EventMonitor(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
         self.Bind(wx.EVT_LIST_COL_CLICK, self.OnSortItems)
         self.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.OnItemActivated)
         self.Bind(wx.EVT_CONTEXT_MENU, self.OnContextMenu)
-        self.Bind(wx.EVT_SET_FOCUS, self.OnSetFocus)
         self.Bind(wx.EVT_WINDOW_DESTROY, self.OnDestroy)
         
         with ignore_wxlog():
@@ -67,11 +66,6 @@ class EventMonitor(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
                 self.unwatch()
             except Exception as e:
                 print(e)
-        evt.Skip()
-
-    def OnSetFocus(self, evt):
-        title = "{} target: {}".format(self.__class__.__name__, self.target)
-        self.parent.handler('title_window', title)
         evt.Skip()
 
     ## --------------------------------

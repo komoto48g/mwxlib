@@ -72,9 +72,8 @@ class LocalsWatcher(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
             return
         try:
             self.Freeze()
-            for key, value in self.target.items():
+            for i, (key, value) in enumerate(self.target.items()):
                 vstr = _repr(value)
-                i = len(self._items)
                 item = [key, vstr]
                 self._items.append(item)
                 self.InsertItem(i, key)
@@ -98,6 +97,7 @@ class LocalsWatcher(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
     def update(self):
         if not self.target:
             return
+        
         n = len(self._items)
         for i, item in enumerate(self._items[::-1]):
             if item[0] not in self.target:

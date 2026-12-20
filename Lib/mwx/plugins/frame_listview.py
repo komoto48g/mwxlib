@@ -128,14 +128,6 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
         self.target.handler.remove(self.context)
         return wx.ListCtrl.Destroy(self)
 
-    def copy_items(self):
-        if not self.SelectedItemCount:
-            return
-        items = [[self.GetItemText(i, j) for j in range(self.ColumnCount)]
-                                         for i in self.selected_items]
-        lines = ['\t'.join(row).replace('\n', '/') for row in items]
-        Clipboard.write('\n'.join(lines))
-
     def sort_items(self, col):
         def _eval(r):
             try:

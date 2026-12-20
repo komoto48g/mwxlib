@@ -36,7 +36,6 @@ class Inspector(it.InspectionTree, CtrlInterface):
         self.Bind(wx.EVT_TREE_ITEM_RIGHT_CLICK, self.OnItemRightClick)
         self.Bind(wx.EVT_SHOW, self.OnShow)
         self.Bind(wx.EVT_TIMER, self.OnTimer)
-        self.Bind(wx.EVT_SET_FOCUS, self.OnSetFocus)
         self.Bind(wx.EVT_WINDOW_DESTROY, self.OnDestroy)
         
         self.highlighter = it._InspectionHighlighter()
@@ -58,11 +57,6 @@ class Inspector(it.InspectionTree, CtrlInterface):
     def OnDestroy(self, evt):
         if evt.EventObject is self:
             self.timer.Stop()
-        evt.Skip()
-
-    def OnSetFocus(self, evt):
-        title = self.__class__.__name__
-        self.parent.handler('title_window', title)
         evt.Skip()
 
     ## --------------------------------
