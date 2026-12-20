@@ -177,18 +177,15 @@ class EventMonitor(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
             attribs = ''  # Failed to get event attributes; possibly <BdbQuit>.
         self._attribs[event] = attribs
         
-        for i, item in enumerate(self._items):  # noqa # i used as a counter
-            if item[0] == event:
-                stamp = item[2] + 1
-                item[1:] = [name, stamp, source]
-                break
-        else:
-            stamp = 1
+        i = next((i for i, item in enumerate(self._items) if item[0] == event), None)
+        if i is None:
             i = len(self._items)
-            item = [event, name, stamp, source]
+            item = [event, name, 1, source]
             self._items.append(item)
             self.InsertItem(i, event)
-        
+        else:
+            item = self._items[i]
+            item[:] = [event, name, item[2]+1, source]  # stamp + 1
         for j, v in enumerate(item):
             self.SetItem(i, j, str(v))
         
@@ -199,18 +196,17 @@ class EventMonitor(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
         self.blink(i)
 
     def _append(self, event):
-        if event in (item[0] for item in self._items):
-            return
-        
-        i = len(self._items)
-        name = self.get_name(event)
-        item = [event, name, 0, '-', 'no data']
-        self._items.append(item)
-        self.InsertItem(i, event)
-        for j, v in enumerate(item):
-            self.SetItem(i, j, str(v))
+        i = next((i for i, item in enumerate(self._items) if item[0] == event), None)
+        if i is None:
+            i = len(self._items)
+            name = self.get_name(event)
+            item = [event, name, 0, '']
+            self._items.append(item)
+            self.InsertItem(i, event)
+            for j, v in enumerate(item):
+                self.SetItem(i, j, str(v))
+            self.blink(i)
         self.SetItemTextColour(i, 'blue')
-        self.blink(i)
 
     def blink(self, i):
         if self.GetItemBackgroundColour(i) != wx.Colour('yellow'):
