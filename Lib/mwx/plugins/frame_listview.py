@@ -26,11 +26,7 @@ class InfoDialog(wx.Dialog, CtrlInterface):
 
 
 class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
-    """CheckList of Graph buffers.
-    
-    Note:
-        list item order = buffer order.
-        (リストアイテムとバッファの並び順 0..n は常に一致します)
+    """CheckList of frames.
     """
     @property
     def selected_items(self):
@@ -68,31 +64,36 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
         
         for j, frame in enumerate(self.target.get_all_frames()):
             self.InsertItem(j, str(j))
-            self.update_items(frame)  # update all --> 計算が入ると時間がかかる
+            self.update_items(frame)
         
         self.handler.update({  # DNA<frame_listview>
             0 : {
-                # 'enter pressed' : (0, self.OnShowItems),  # -> frame_shown
+               'item_activated' : (0, self.OnShowItems),  # -> frame_shown
                'delete pressed' : (0, self.OnRemoveItems),  # -> frame_removed/shown
+                'item_selected' : (0, self.OnItemSelected),
                   'C-a pressed' : (0, self.OnSelectAllItems),
-                  'M-a pressed' : (0, self.OnEditAnnotation),
-                   'f2 pressed' : (0, self.OnEditAnnotation),
-                  'M-u pressed' : (0, self.OnEditUnit),
+                  'M-a pressed' : (0, self.OnEditAnnotation),  # -> frame_updated
+                   'f2 pressed' : (0, self.OnEditAnnotation),  # -> frame_updated
+                  'M-u pressed' : (0, self.OnEditUnit),        # -> frame_updated
                  'M-up pressed' : (0, self.target.OnPageUp),
                'M-down pressed' : (0, self.target.OnPageDown),
               'M-enter pressed' : (0, self.OnShowAttributes),
             },
         })
         
-        self.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.OnShowItems)  # enter/dblclick
-        self.Bind(wx.EVT_LIST_COL_CLICK, self.OnSortItems)
-        self.Bind(wx.EVT_LIST_ITEM_SELECTED, self.OnItemSelected)
+        self.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda v: self.handler("item_activated", v))  # enter/dblclick
+        self.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda v: self.handler("item_selected", v))
+        self.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda v: self.handler("item_deselected", v))
+        self.Bind(wx.EVT_LIST_ITEM_CHECKED, lambda v: self.handler("item_checked", v))
+        self.Bind(wx.EVT_LIST_ITEM_UNCHECKED, lambda v: self.handler("item_unchecked", v))
         
-        self.context = {  # DNA<GraphPlot>
+        self.Bind(wx.EVT_LIST_COL_CLICK, self.OnSortItems)
+        
+        self.context = {  # DNA<Graph>
             None: {
                   'frame_shown' : [None, self.on_frame_shown],
                  'frame_hidden' : [None, self.on_frame_hidden],
-                 'frame_loaded' : [None, self.on_frame_loaded],
+                 'frame_loaded' : [None, self.on_frame_loaded],  # => update_items
                 'frame_removed' : [None, self.on_frames_removed],
                'frame_modified' : [None, self.update_items],
                 'frame_updated' : [None, self.update_items],
@@ -126,22 +127,6 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
     def Destroy(self):
         self.target.handler.remove(self.context)
         return wx.ListCtrl.Destroy(self)
-
-    def update_items(self, frame):
-        info = {
-            "id"    : frame.index,
-            "name"  : frame.name,
-            "shape" : frame.buffer.shape,
-            "dtype" : frame.buffer.dtype,
-            "Mb"    : "{:.1f}".format(frame.buffer.nbytes / 1e6),
-            "unit"  : "{:g}{}".format(frame.unit, '*' if frame.localunit else ''),
-            "timestamp": time.strftime("%y/%m/%d %H:%M:%S", time.localtime(frame.timestamp)),
-            "annotation": frame.annotation,
-        }
-        j = frame.index
-        for k, v in enumerate(info.values()):
-            self.SetItem(j, k, str(v))
-        self.CheckItem(j, frame.pathname is not None)
 
     def copy_items(self):
         if not self.SelectedItemCount:
@@ -189,6 +174,10 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
                     return dlg._ctrl.Value
         finally:
             self.SetFocus()
+
+    ## --------------------------------
+    ## Actions for CheckList handler
+    ## --------------------------------
 
     def OnShowItems(self, evt):
         i = self.FocusedItem
@@ -254,8 +243,24 @@ class CheckList(wx.ListCtrl, ListCtrlAutoWidthMixin, CtrlInterface):
             frame.annotation = value
 
     ## --------------------------------
-    ## Actions of frame-handler.
+    ## Actions for Graph handler.
     ## --------------------------------
+
+    def update_items(self, frame):
+        info = {
+            "id"    : frame.index,
+            "name"  : frame.name,
+            "shape" : frame.buffer.shape,
+            "dtype" : frame.buffer.dtype,
+            "Mb"    : "{:.1f}".format(frame.buffer.nbytes / 1e6),
+            "unit"  : "{:g}{}".format(frame.unit, '*' if frame.localunit else ''),
+            "timestamp": time.strftime("%y/%m/%d %H:%M:%S", time.localtime(frame.timestamp)),
+            "annotation": frame.annotation,
+        }
+        j = frame.index
+        for k, v in enumerate(info.values()):
+            self.SetItem(j, k, str(v))
+        self.CheckItem(j, frame.pathname is not None)
 
     def on_frame_loaded(self, frame):
         j = frame.index
