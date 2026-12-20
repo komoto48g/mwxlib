@@ -336,16 +336,7 @@ class Knob(wx.Panel):
         self._par = param
         self._par.knobs.append(self)  # パラメータの関連付けを行う
         
-        if not type:
-            type = 'slider'
-            if cw < 0:
-                cw = 0
-        elif type == 'choice':
-            if cw < 0:
-                cw = 20
-            cw += tw
-            tw = 0
-        
+        ## Set label style
         label = self._par.name + '  '
         
         if style == 'chkbox' or style == 'checkbox':
@@ -357,7 +348,7 @@ class Knob(wx.Panel):
             self._label = pb.PlateButton(self, label=label, size=(lw, -1),
                                          style=pb.PB_STYLE_DEFAULT | pb.PB_STYLE_SQUARE)
             self._label.Bind(wx.EVT_BUTTON, self.OnPress)
-        elif not style:
+        elif style is None:
             self._label = wx.StaticText(self, label=label, size=(lw, -1))
         else:
             raise Exception(f"unknown style: {style!r}")
@@ -366,15 +357,26 @@ class Knob(wx.Panel):
         self._label.SetToolTip(self._par._tooltip)
         self._label.Enable(lw)  # skip focus
         
+        ## Set text control
         self._text = wx.TextCtrl(self, size=(tw, h), style=wx.TE_PROCESS_ENTER)
         self._text.Bind(wx.EVT_TEXT_ENTER, self.OnTextEnter)
         self._text.Bind(wx.EVT_KILL_FOCUS, self.OnTextExit)
-        self._text.Bind(wx.EVT_KEY_DOWN, self.OnTextKeyDown)
-        self._text.Bind(wx.EVT_KEY_UP, self.OnTextKeyUp)
+        self._text.Bind(wx.EVT_CHAR_HOOK, self.OnChar)
         self._text.Bind(wx.EVT_MOUSEWHEEL, self.OnMouseWheel)
         self._text.Bind(wx.EVT_MIDDLE_DOWN, lambda v: self._par.reset())
         
         self._text.Enable(tw)  # skip focus
+        
+        ## Set control type
+        if not type:
+            type = 'slider'
+            if cw < 0:
+                cw = 0
+        elif type == 'choice':
+            if cw < 0:
+                cw = 20
+            cw += tw
+            tw = 0
         
         if type == 'slider':
             self._ctrl = wx.Slider(self, size=(cw, h), style=wx.SL_HORIZONTAL)
@@ -411,6 +413,7 @@ class Knob(wx.Panel):
         self._ctrl.Bind(wx.EVT_MIDDLE_DOWN, lambda v: self._par.reset())
         self._ctrl.Enable(cw)  # skip focus
         
+        ## Layout and initialization.
         c = (cw and type != 'vspin')
         self.SetSizer(
             pack(self, (
@@ -427,6 +430,11 @@ class Knob(wx.Panel):
     def OnDestroy(self, evt):
         self._par.knobs.remove(self)  # パラメータの関連付けを解除する
         evt.Skip()
+
+    def Enable(self, p=True):
+        self._label.Enable(p)
+        self._ctrl.Enable(p)
+        self._text.Enable(p)
 
     def update_range(self):
         """Called when range is being changed (internal use only)."""
@@ -498,33 +506,20 @@ class Knob(wx.Panel):
 
     def OnMouseWheel(self, evt):  # <wx._core.MouseEvent>
         self._shift_control(evt, (1 if evt.WheelRotation > 0 else -1))
-        evt.Skip(False)
 
     def OnCtrlKeyDown(self, evt):  # <wx._core.KeyEvent>
         key = evt.GetKeyCode()
         if key == wx.WXK_LEFT: return self._shift_control(evt, -1)
         if key == wx.WXK_RIGHT: return self._shift_control(evt, 1)
-        
-        def _focus(c):
-            if isinstance(c, Knob) and c._ctrl.IsEnabled():
-                c._ctrl.SetFocus()
-                return True
-        
-        ls = next(x for x in self.Parent.layout_groups if self in x)
-        i = ls.index(self)
-        if key == wx.WXK_DOWN: return any(_focus(c) for c in ls[i+1:])
-        if key == wx.WXK_UP: return any(_focus(c) for c in ls[i-1::-1])
 
-    def OnTextKeyUp(self, evt):  # <wx._core.KeyEvent>
-        evt.Skip()
-
-    def OnTextKeyDown(self, evt):  # <wx._core.KeyEvent>
+    def OnChar(self, evt):  # <wx._core.KeyEvent>
         key = evt.GetKeyCode()
         if key == wx.WXK_DOWN: return self._shift_control(evt, -1)
         if key == wx.WXK_UP: return self._shift_control(evt, 1)
         if key == wx.WXK_ESCAPE:
             self._par.reset(self._par.value, internal_callback=None)  # restore value
-        evt.Skip()
+        # evt.Skip()
+        evt.DoAllowNextEvent()  # Don't propagate to the parent.
 
     def OnTextEnter(self, evt):  # <wx._core.CommandEvent>
         evt.Skip()
@@ -544,11 +539,6 @@ class Knob(wx.Panel):
     def OnPress(self, evt):  # <wx._core.CommandEvent>
         self._par.callback('updated', self._par)
         evt.Skip()
-
-    def Enable(self, p=True):
-        self._label.Enable(p)
-        self._ctrl.Enable(p)
-        self._text.Enable(p)
 
 
 class KnobCtrlPanel(scrolled.ScrolledPanel):
@@ -668,17 +658,6 @@ class KnobCtrlPanel(scrolled.ScrolledPanel):
         """
         objs = [Knob(self, c, **kwargs) if isinstance(c, Param)
                 else c for c in items]
-        
-        ## Note: Elements of StaticBoxSizer should be created as children of its wxStaticBox.
-        ##       Reparent them here --> in pack() as a fallback.
-        # if title is not None:
-        #     box = wx.StaticBox(self, -1, title)
-        #     for obj in objs:
-        #         try:
-        #             obj.Reparent(box)
-        #         except AttributeError:
-        #             pass
-        #     title = box
         
         p = wx.EXPAND if expand > 0 else wx.ALIGN_CENTER
         if row > 0:
