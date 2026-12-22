@@ -1397,13 +1397,17 @@ class Frame(mwx.Frame):
         ## Create a menu.
         plug.__Menu_item = None
         
+        ## Give the module a unique index to the module
+        if not hasattr(module, 'ID_'):
+            module.ID_ = wx.NewIdRef()
+        
         if plug.menukey:
             menu, sep, tail = plug.menukey.rpartition('/')
             menu = menu or Layer.MENU
             text = tail or plug.__module__
             hint = (plug.__doc__ or name).strip().splitlines()[0]
             plug.__Menu_item = (
-                wx.ID_ANY, text, hint, wx.ITEM_CHECK,
+                module.ID_, text, hint, wx.ITEM_CHECK,
                 lambda v: (self.update_pane(name),
                            self.show_pane(name, v.IsChecked(), interactive=1)),
                 lambda v: v.Check(plug.IsShown()),

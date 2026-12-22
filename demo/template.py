@@ -13,7 +13,7 @@ from mwx.graphman import Layer, Frame
 class Plugin(Layer):
     """Plugin template ver.1
     """
-    menukey = "Plugins/&Templates/"
+    menukey = "Plugins/"
     category = "Test"
     caption = True
 

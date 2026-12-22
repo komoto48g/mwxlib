@@ -1,7 +1,7 @@
 #! python3
 """mwxlib framework.
 """
-__version__ = "1.13.13"
+__version__ = "1.13.15"
 __author__ = "Kazuya O'moto <komoto@jeol.co.jp>"
 
 from contextlib import contextmanager
@@ -549,7 +549,7 @@ class Menu(wx.Menu):
             handlers = [x for x in item if callable(x)]
             icons = [x for x in item if isinstance(x, wx.Bitmap)]
             argv = [x for x in item if x not in handlers and x not in icons]
-            if isinstance(id, int):
+            if isinstance(id, (int, wx.WindowIDRef)):
                 menu_item = wx.MenuItem(self, *argv)  # <- menu_item.Id
                 if icons:
                     menu_item.SetBitmaps(*icons)
