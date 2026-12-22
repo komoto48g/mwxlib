@@ -1214,7 +1214,7 @@ class GraphPlot(MatplotPanel):
         evt.ind = (ny, nx)
         self.selector = self.frame.xyfrompixel(nx, ny)
 
-    def _inaxes(self, evt):
+    def _offaxes(self, evt):
         try:
             return evt.inaxes is not self.axes  # <matplotlib.backend_bases.MouseEvent>
         except AttributeError:
@@ -1319,7 +1319,7 @@ class GraphPlot(MatplotPanel):
             self._orgpoints = self.selector
 
     def OnDragBegin(self, evt):
-        if not self.frame or self._inaxes(evt):
+        if not self.frame or self._offaxes(evt):
             self.handler('quit', evt)
             return
 
@@ -1372,7 +1372,7 @@ class GraphPlot(MatplotPanel):
         self._linesel = None
 
     def OnLineDragBegin(self, evt):
-        if not self.frame or self._inaxes(evt):
+        if not self.frame or self._offaxes(evt):
             self.handler('quit', evt)
             return
         org = self.p_event
@@ -1549,7 +1549,7 @@ class GraphPlot(MatplotPanel):
         self.update_mark_art()
 
     def OnMarkDragBegin(self, evt):
-        if not self.frame or self._inaxes(evt):
+        if not self.frame or self._offaxes(evt):
             self.handler('quit', evt)
             return
         self._orgpoints = self.get_current_mark()
@@ -1738,7 +1738,7 @@ class GraphPlot(MatplotPanel):
         self.set_wxcursor(wx.CURSOR_ARROW)
 
     def OnRegionDragBegin(self, evt):
-        if not self.frame or self._inaxes(evt):
+        if not self.frame or self._offaxes(evt):
             self.handler('quit', evt)
             return
         org = self.p_event
