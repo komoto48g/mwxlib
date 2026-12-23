@@ -1719,7 +1719,7 @@ class ShellFrame(MiniFrame):
                         sender=shell, command=None, more=False)
         command = shell.cmdline
         if command and not command.isspace():
-            command = re.sub(r"^(.*)", r"    \1", command, flags=re.M)
+            command = re.sub(r"^", " "*4, command, flags=re.M)
             self.add_log(command)
         self.message("Debugger is busy now (Press [C-g] to quit).")
 

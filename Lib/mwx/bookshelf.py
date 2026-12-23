@@ -145,9 +145,9 @@ class EditorTreeCtrl(wx.TreeCtrl, CtrlInterface):
             if not key:
                 yield item
             else:
-                ## キャプション先頭の識別子 %* を除外して比較する．
+                ## キャプション先頭の識別子 (%* + 空白) を除外して比較する．
                 caption = self.GetItemText(item)
-                if key == re.sub(r"^\W+\s+(.*)", r"\1", caption):
+                if key == re.sub(r"^\W+\s+", "", caption):
                     yield item
             item, cookie = self.GetNextChild(root, cookie)
 
